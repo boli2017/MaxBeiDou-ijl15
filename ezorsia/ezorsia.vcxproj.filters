@@ -34,6 +34,8 @@
     <Filter Include="Source Files\innerH">
       <UniqueIdentifier>{284a1d4a-e325-4e87-9869-4c958dc42975}</UniqueIdentifier>
     </Filter>
+    <ClInclude Include="BladeDarkCastPatch.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="BladeDarkCastPolicy.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dllmain.h">
@@ -170,6 +172,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BladeDarkCastPatch.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="dllmain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

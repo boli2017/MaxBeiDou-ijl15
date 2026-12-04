@@ -35,6 +35,7 @@
 - 免密模式（须服务端支持，客户端仅解除密码限制）
 - 调整聊天框文字位置
 - 接入 GMS083 龙神（Evan）客户端补丁：技能获取门禁与第 6 技能分页（开关见 `config.ini` 的 `EvanPatch`）
+- 接入暗影双刀（Blade Dark）客户端补丁：第 7 技能分页、430-434 职业名，以及 22 个主动技能经现有近战/Buff 分支的兼容施放桥接（开关见 `config.ini` 的 `BladeDarkPatch` 与 `BladeDarkCastPatch`）
 
 针对中文环境的一些调整：
 

@@ -1,0 +1,110 @@
+BladeDarkCastPatch verification notes (2026-12-05)
+
+Implementation scope
+Uses the same ijl15 Hook approach as EvanPatch; the EXE on disk is unchanged.
+All 22 active Blade Dark skills (430-434) are routed through an existing v83
+handler at the verified dispatch point 0x96821B:
+  Melee branch 0x9690AE -> 0x969465 (13 skills):
+    4301001 Triple Stab, 4311002 Fatal Blow, 4311003 Slash Storm,
+    4321001 Tornado Rush (attack), 4321002 Flash Bang, 4331000 Bloody Storm,
+    4331003 Death Owl, 4331004 Upper Stab, 4331005 Flying Assaulter,
+    4341002 Final Cut, 4341003 Monster Bomb, 4341004 Sudden Raid,
+    4341005 Chain Attack
+  Buff branch 0x969275 -> 0x969E21 (8 skills):
+    4301002 Dual Blade Booster, 4311001 Shadow Agility,
+    4321000 Tornado Rush (start), 4331002 Mirror Image,
+    4341000 Maple Warrior, 4341006 Puppet Summon, 4341007 Thorns,
+    4341008 Hero's Will
+  Movement branch 0x9691AC -> 0x969E21 (1 skill):
+    4321003 Shadow Dash. This is the native flags=1 path used by Dash (5001005);
+    the buff branch only played its sound and never produced a jump.
+The four passives (4300000, 4310000, 4330001, 4340001) stay on the original path.
+
+Real skill IDs, learned levels and WZ values are retained. The native state,
+weapon, MP and cooldown checks in 0x966F7A still run before the Hook. The
+sub-weapon requirement is still enforced server-side by CloseRangeDamageHandler.
+
+Action mapping: none of the dual-blade attack action names exist in the v83
+action registry. Seventeen attack/prepare names fall back to the registered
+stabO1 animation (index 16). Buff actions alert/alert2/alert3 are already
+registered and are deliberately left to the original mapper.
+
+This is a compatibility cast bridge, not a faithful V086 animation or a
+complete port of dual-blade mechanics (charge, pull, summon, float, etc.).
+
+Source
+ezorsia/BladeDarkCastPatch.cpp: two Detours Hooks, five machine-byte signature
+  checks, rollback on install failure, per-skill first-dispatch logging and
+  a BladeDarkCastPatch.log file in the client working directory. The stdout
+  lines are kept for developers with CreateConsole() enabled; the GUI client
+  does not show them, so the file is the diagnostic source of truth.
+  The action name is read before the original lookup consumes its reference.
+ezorsia/BladeDarkCastPolicy.h: 22-skill route table, unique logging bits,
+  exact-name action fallback for 17 attack actions.
+dllmain.cpp installs with both config switches; ezorsia.vcxproj and filters
+  carry the build entries. tests/BladeDarkCastPolicyTest.cpp covers routes,
+  passives, bit uniqueness and action names.
+
+Enable and build
+On Windows run build.ps1 (Release|Win32) or build ezorsia.sln with VS2019
+Release x86. Replace the client's ijl15.dll with the newly built one.
+Set in the config.ini actually loaded by the client:
+  BladeDarkPatch=true
+  BladeDarkCastPatch=true
+The switch stays false by default in the repository. Setting it to false and
+restarting disables the Hook without touching the EXE. An old DLL is not
+affected by this config key.
+
+Diagnostics: BladeDarkCastPatch.log in the client working directory
+The GUI client has no console (CreateConsole() is commented out in dllmain),
+so read this file after a restart. The decision tree:
+  No log file at all        -> the loaded ijl15.dll is not built from this source.
+  Install: ...=0            -> the config.ini actually loaded by the client does
+                               not have both switches; BladeDarkCastPatch also
+                               requires BladeDarkPatch=true.
+  signature MISMATCH / SKIPPED
+                            -> EXE version differs or another hook already owns
+                               the address; do not bypass the signature checks.
+  action lookup hook failed / dispatch hook failed
+                            -> Detour attach failed; check other Detour users.
+  bridge installed, but pressing skills adds no "dispatch seen" line
+                            -> the cast never reaches 0x96821B: key binding,
+                               learned level, HP/MP or earlier state checks.
+  "dispatch seen" but no "first dispatch" for a dual-blade ID
+                            -> route table mismatch; report the logged skill ID.
+  "first dispatch: skill=... route=..." present
+                            -> client routing works; the remaining failure is in
+                               the selected handler, the animation or the server
+                               receive path.
+Logs are not in-game acceptance evidence.
+
+Verified locally
+1. Policy test: 13 melee routes, 8 buff routes, 1 movement route, four passives
+   and unknown IDs stay Original, 22 unique logging bits, 17 attack action
+   names -> 16, registered buff action names and empty/null names -> -1.
+   clang++ C++11 with AddressSanitizer/UBSan compiled and passed.
+2. verify_cast_patch.py: source SHA, five Hook/target signatures and all 22
+   skill paths through 0x96821B verified on both the original EXE and the
+   seventh-tab patched EXE.
+3. git -c core.whitespace=cr-at-eol diff --check passed.
+
+Not verified
+No Windows SDK/MSVC link of a new ijl15.dll and no in-game test.
+Attack packets, damage, MP consumption, bystander sync, buff/cooldown, relog and map
+changes remain untested. Shadow Dash now uses the native dash path, but the
+086 double-jump physics are still not ported; charge, pull, summon and float
+skills remain forced into melee/buff handlers.
+
+Reproduce (workspace root)
+  python3 移植暗影双刀/tools/verify_cast_patch.py
+  SDK=$(xcrun --show-sdk-path)
+  clang++ -std=c++11 -Wall -Wextra -Werror -isystem "$SDK/usr/include/c++/v1" \
+    -isystem "$SDK/usr/include" -fsanitize=address,undefined \
+    MaxBeiDou-ijl15/tests/BladeDarkCastPolicyTest.cpp -o /tmp/BladeDarkCastPolicyTest
+  /tmp/BladeDarkCastPolicyTest
+
+Evidence
+移植暗影双刀/build/skill-audit/cast-dispatch-audit.json
+移植暗影双刀/build/skill-audit/action-mapper-audit.txt
+移植暗影双刀/build/skill-audit/resource-audit.json
+移植暗影双刀/build/skill-audit/施放入口检查结论.txt

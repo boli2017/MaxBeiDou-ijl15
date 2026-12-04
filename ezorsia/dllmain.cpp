@@ -14,6 +14,8 @@
 #include "NetAdapterFix.h"
 #include "SoundStreamFix.h"
 #include "EvanPatch.h"
+#include "BladeDarkPatch.h"
+#include "BladeDarkCastPatch.h"
 #pragma comment(lib, "ws2_32.lib")
 
 // config.ini can use IP or hostname (ServerIP_Address=...).
@@ -76,6 +78,8 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 		bool fixAdapterInfo = true;
 		bool reuseSoundStreams = true;
 		bool evanPatch = true;
+		bool bladeDarkPatch = true;
+		bool bladeDarkCastPatch = false;
 		INIReader reader("config.ini");
 		if (reader.ParseError() == 0) {
 			Client::m_nGameWidth = reader.GetInteger("general", "width", 1280);
@@ -114,6 +118,8 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 			fixAdapterInfo = reader.GetBoolean("compat", "FixAdapterInfo", true);
 			reuseSoundStreams = reader.GetBoolean("compat", "ReuseSoundStreams", true);
 			evanPatch = reader.GetBoolean("general", "EvanPatch", true);
+			bladeDarkPatch = reader.GetBoolean("general", "BladeDarkPatch", true);
+			bladeDarkCastPatch = reader.GetBoolean("general", "BladeDarkCastPatch", false);
 		}
 
 		// 目标分辨率不在显卡模式表里时补上（RDP会话、macOS内置屏）
@@ -125,6 +131,8 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 		// 每播一次音效都重开一条 MP3 解码流，Wine 下光开流就要 100ms+
 		SoundStreamFix_Install(reuseSoundStreams);
 		EvanPatch::Install(evanPatch);
+		BladeDarkPatch::Install(bladeDarkPatch);
+		BladeDarkCastPatch::Install(bladeDarkPatch, bladeDarkCastPatch);
 
 		Hook_CreateMutexA(true); //multiclient //ty darter, angel, and alias!
 		D3D8PortraitFix::HookD3D8AdapterRemap(true); //portrait-primary monitor: spoof landscape modes for Gr2D_DX8, keep device on adapter 0

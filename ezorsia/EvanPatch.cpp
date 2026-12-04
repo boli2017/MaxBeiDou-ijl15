@@ -66,8 +66,8 @@ namespace EvanPatch {
         if (tab == TAB_OLD) {
             Memory::WriteByte(SKILL_TAB_ADDR, 0x06);
             Report("skill tab count", "5 -> 6 at 0xBE2C68");
-        } else if (tab == 0x06) {
-            Report("skill tab count", "already 6");
+        } else if (tab == 0x06 || tab == 0x07) {
+            Report("skill tab count", "already 6/7 (preserving BladeDark extension)");
         } else {
             Report("skill tab count", "SKIPPED: unexpected value (wrong EXE?)");
         }
