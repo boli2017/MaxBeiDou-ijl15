@@ -36,6 +36,7 @@
     </Filter>
     <ClInclude Include="BladeDarkCastPatch.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BladeDarkCastPolicy.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="SkillPointCheckPatch.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="dllmain.h">
@@ -173,6 +174,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BladeDarkCastPatch.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="SkillPointCheckPatch.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="dllmain.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

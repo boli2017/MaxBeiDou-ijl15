@@ -16,6 +16,7 @@
 #include "EvanPatch.h"
 #include "BladeDarkPatch.h"
 #include "BladeDarkCastPatch.h"
+#include "SkillPointCheckPatch.h"
 #pragma comment(lib, "ws2_32.lib")
 
 // config.ini can use IP or hostname (ServerIP_Address=...).
@@ -80,6 +81,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 		bool evanPatch = true;
 		bool bladeDarkPatch = true;
 		bool bladeDarkCastPatch = false;
+		bool skillPointCheckAdapt = true;
 		INIReader reader("config.ini");
 		if (reader.ParseError() == 0) {
 			Client::m_nGameWidth = reader.GetInteger("general", "width", 1280);
@@ -120,6 +122,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 			evanPatch = reader.GetBoolean("general", "EvanPatch", true);
 			bladeDarkPatch = reader.GetBoolean("general", "BladeDarkPatch", true);
 			bladeDarkCastPatch = reader.GetBoolean("general", "BladeDarkCastPatch", false);
+			skillPointCheckAdapt = reader.GetBoolean("general", "SkillPointCheckAdapt", true);
 		}
 
 		// 目标分辨率不在显卡模式表里时补上（RDP会话、macOS内置屏）
@@ -133,6 +136,7 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
 		EvanPatch::Install(evanPatch);
 		BladeDarkPatch::Install(bladeDarkPatch);
 		BladeDarkCastPatch::Install(bladeDarkPatch, bladeDarkCastPatch);
+		SkillPointCheckPatch::Install(skillPointCheckAdapt);
 
 		Hook_CreateMutexA(true); //multiclient //ty darter, angel, and alias!
 		D3D8PortraitFix::HookD3D8AdapterRemap(true); //portrait-primary monitor: spoof landscape modes for Gr2D_DX8, keep device on adapter 0

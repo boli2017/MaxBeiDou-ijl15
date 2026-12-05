@@ -213,6 +213,7 @@
     <ClInclude Include="BladeDarkPatch.h" />
     <ClInclude Include="BladeDarkCastPatch.h" />
     <ClInclude Include="BladeDarkCastPolicy.h" />
+    <ClInclude Include="SkillPointCheckPatch.h" />
     <ClInclude Include="AutoTypes.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="stdafx.h" />
@@ -237,6 +238,7 @@
     <ClCompile Include="EvanPatch.cpp" />
     <ClCompile Include="BladeDarkPatch.cpp" />
     <ClCompile Include="BladeDarkCastPatch.cpp" />
+    <ClCompile Include="SkillPointCheckPatch.cpp" />
     <ClCompile Include="stdafx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
